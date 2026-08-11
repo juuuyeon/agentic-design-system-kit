@@ -3,6 +3,10 @@
 > An AI **agent team** for design-system work — new screens, migration, component sync, and handoff.
 > **Humans decide, agents execute.** Clone it, fill in your project's values, and your whole team shares the same agents.
 
+<p align="center">
+  <img src="docs/landing-preview.png" width="820" alt="Agentic Design System Kit — overview" />
+</p>
+
 ---
 
 ## Why
