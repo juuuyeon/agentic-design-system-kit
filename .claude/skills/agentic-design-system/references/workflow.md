@@ -1,146 +1,146 @@
-# 에이전틱 디자인 시스템 워크플로우
+# Agentic Design System Workflow
 
-> AI가 읽고 생성하는 디자인 시스템으로 **핸드오프·관리 자동화**를 구축하기 위한 팀 표준 워크플로우.
-> 에이전틱 디자인 시스템 방법론을 프로젝트 맥락에 맞게 정리한 문서입니다.
+> A team-standard workflow for building **handoff and maintenance automation** with a design system that AI reads and generates from.
+> This document adapts the agentic design system methodology to your project context.
 
 ---
 
-## 0. 우리 제품과 목표 (프로젝트 컨텍스트)
+## 0. Our product and goal (project context)
 
-| 항목 | 내용 |
+| Item | Detail |
 | --- | --- |
-| 제품 | **{{PROJECT}}** — 멀티 디스플레이 제품 |
-| 목표 | 보유 중인 **멀티 디스플레이 디자인 시스템**(웹 · 앱 · 반응형 모바일 · 워치 등)을 더 쉽게 **핸드오프**하고 **관리 자동화**하기 |
-| 기존 자산 | **Storybook** 형태 + **Figma 라이브러리** 형태 (Figma MCP로 추출 중) |
-| 기술 스택 | **Next.js** |
-| 핵심 전환 | "멈춰진 화면을 그리는 디자이너" → "작동하는 제품을 만드는 **AX Product Builder**" |
+| Product | **{{PROJECT}}** — a multi-display product |
+| Goal | Make our existing **multi-display design system** (web · app · responsive mobile · watch, etc.) easier to **hand off** and to **automate maintenance** |
+| Existing assets | **Storybook** form + **Figma library** form (being extracted via Figma MCP) |
+| Tech stack | **Next.js** |
+| Core shift | "a designer drawing static screens" → "an **AX Product Builder** who ships working products" |
 
-핵심 원칙은 **툴이 아니라 설계 구조(System First)를 먼저 세운다**는 것입니다. AI 툴은 바뀌지만, "AI가 읽을 수 있는 기준"이라는 설계 구조는 바뀌지 않습니다.
-
----
-
-## 1. 왜 필요한가 — 우리가 해결하는 문제
-
-멀티 디스플레이를 운영할수록 아래 반복이 커집니다.
-
-- **단일 기준 부재**: 화면·디스플레이마다 컴포넌트/컬러가 조금씩 달라, 어떤 게 최신인지 매번 확인.
-- **시안과 구현의 미세한 어긋남**: 간격·Radius·색상이 시안과 코드에서 미묘하게 다름.
-- **토큰 변경 공포**: 토큰 하나를 바꾸면 어디까지 영향을 주는지 몰라 화면을 하나씩 열어 확인.
-- **동작 기준 부재**: 기대한 인터랙션과 실제 구현이 달라 의도를 다시 설명하는 핑퐁.
-- **바이브 코딩의 비일관성**: 기준이 없으면 AI도 만들 때마다 결과가 달라짐.
-
-**해결책**: AI가 직접 읽는 단일 기준(디자인 하네스 = `CLAUDE.md` + 토큰 + 컴포넌트)을 세우면, 위 반복이 규칙 위반 검증으로 대체되고 리드타임이 크게 줄어듭니다. (전형적 효과: 신규 페이지 퍼블리싱·컴포넌트 마이그레이션 리드타임을 크게 단축하고, 컴포넌트 문서는 코드에서 자동 생성.)
+The core principle is **System First — set up the design structure before the tools**. AI tools change, but the design structure — "a standard AI can read" — does not.
 
 ---
 
-## 2. 전체 워크플로우 — 아이디어에서 MVP까지
+## 1. Why it's needed — the problem we solve
 
-기획부터 배포까지, 디자이너가 하나의 연속된 워크플로우로 직접 완성합니다. 이 전 과정이 그대로 **AX 성과 포트폴리오**가 됩니다.
+The more displays you run, the bigger the following repetition grows.
+
+- **No single source of truth**: components/colors differ slightly per screen·display, so you check which is latest every time.
+- **Subtle mockup-vs-implementation drift**: spacing·radius·color differ slightly between mockup and code.
+- **Fear of token changes**: change one token and you don't know how far it reaches, so you open screens one by one.
+- **No behavior standard**: expected interaction differs from implementation, so you ping-pong re-explaining intent.
+- **Vibe-coding inconsistency**: with no standard, even the AI produces different results each time.
+
+**Solution**: set up a single source of truth the AI reads directly (design harness = `CLAUDE.md` + tokens + components), and the repetition above is replaced by rule-violation checks, cutting lead time sharply. (Typical effect: greatly shortens lead time for new-page publishing·component migration, and component docs are auto-generated from code.)
+
+---
+
+## 2. Full workflow — from idea to MVP
+
+From planning to deploy, the designer completes it directly as one continuous workflow. That whole process becomes your **AX portfolio** as-is.
 
 ```
-1. 아이디어
-2. PRD (요구사항 정의)
-3. Figma (시안 · 디자인 시스템)
-4. Claude Code (컴포넌트 · 프론트엔드 생성)
-5. API 연결
-6. D3 · Three.js (데이터 시각화 · 인터랙션)
-7. MVP 배포 (Next.js → Vercel 등)
+1. Idea
+2. PRD (requirements definition)
+3. Figma (mockups · design system)
+4. Claude Code (component · frontend generation)
+5. API integration
+6. D3 · Three.js (data visualization · interaction)
+7. MVP deploy (Next.js → Vercel, etc.)
 ```
 
-각 단계는 아래 8개 파트의 역량으로 뒷받침됩니다.
+Each stage is backed by the eight capability parts below.
 
 ---
 
-## 3. 8개 역량 파트 (방법론)
+## 3. The eight capability parts (methodology)
 
-### PART 1 — AI Native Design: 디자이너에서 AX Product Builder로
-- **목표**: AI 시대 디자이너의 역할 변화를 이해하고, AX Product Builder라는 새 경쟁력을 정의한다.
-- **핵심 내용**: 컴포넌트를 그리는 사람 vs 시스템을 설계하는 사람 / AI에게 '일을 시키는' 구조 이해 / 리드타임 단축 사례 해부 / AI가 읽는 구조의 원리.
-- **프로젝트 적용**: 우리의 멀티 디스플레이 자산을 "AI라는 새 사용자"의 관점에서 다시 본다.
-- **산출물**: AX 역량 로드맵 (커리어·팀 기준점).
+### PART 1 — AI Native Design: from designer to AX Product Builder
+- **Goal**: understand how the designer's role shifts in the AI era and define AX Product Builder as a new edge.
+- **Key content**: the person who draws components vs. the one who designs the system / understanding structures that "put AI to work" / dissecting lead-time-reduction cases / the principles of AI-readable structure.
+- **Project application**: re-view our multi-display assets from the perspective of "AI as a new user."
+- **Deliverable**: an AX capability roadmap (career·team baseline).
 
-### PART 2 — 빌더 환경 세팅 (노코드 출신용)
-- **목표**: 코딩 경험 없이, 디자이너의 언어로 Claude Code 실행 환경을 완성한다.
-- **핵심 내용**: 최소한의 개발 개념 / Git = 디자인 버전 관리(히스토리·브랜치를 피그마처럼) / Claude Code 온보딩 / **Figma MCP 연결**(시안이 코드가 되는 통로) / 프롬프트 한 줄로 화면 띄우기.
-- **프로젝트 적용**: 이미 Figma MCP로 추출 중인 라이브러리를 Claude Code에 연결하고, Next.js 프로젝트 + Storybook을 빌더 환경으로 세팅.
-- **산출물**: Claude Code × Figma MCP 연결 완료된 빌더 환경.
+### PART 2 — Builder environment setup (for no-code backgrounds)
+- **Goal**: complete a Claude Code runtime environment in a designer's language, no coding experience needed.
+- **Key content**: minimal dev concepts / Git = design version control (history·branches, Figma-like) / Claude Code onboarding / **connecting Figma MCP** (the pipe that turns mockups into code) / spin up a screen with one prompt line.
+- **Project application**: connect the library already being extracted via Figma MCP to Claude Code, and set up a Next.js project + Storybook as the builder environment.
+- **Deliverable**: a builder environment with Claude Code × Figma MCP fully connected.
 
-### PART 3 — 더 빠른 프로토타이핑
-- **목표**: 기획안을 Claude Code로 즉시 시각화하고, '빠르게 만들어 빠르게 틀리는' 검증 사이클을 체득한다.
-- **핵심 내용**: AI가 오해하지 않는 요구사항(PRD) 작성법 / 생성보다 중요한 다듬기(초안 → UX 개선 루프) / 30분 안에 화면 초안 완성.
-- **프로젝트 적용**: 워크스페이스 신규 기능 화면을 30분 프로토타입 v0로.
-- **산출물**: 작동하는 프로토타입 v0.
+### PART 3 — Faster prototyping
+- **Goal**: instantly visualize a plan with Claude Code and internalize a "build fast, be wrong fast" validation cycle.
+- **Key content**: writing requirements (PRD) the AI won't misread / refinement matters more than generation (draft → UX-improvement loop) / a screen draft in 30 minutes.
+- **Project application**: turn a new workspace feature screen into a 30-minute prototype v0.
+- **Deliverable**: a working prototype v0.
 
-### PART 4 — 에이전틱 디자인 시스템 구축 (AI가 읽는 토큰·컴포넌트)
-- **목표**: 디자인 시스템의 새 사용자 'AI'를 위해, 읽히고 생성되는 시스템을 구축한다.
-- **핵심 내용**: 디자인 토큰 설계 + 기존 Figma 자산화 / Claude Code로 컴포넌트(Variant를 코드로) / 한 번 만들면 AI가 재사용하는 컴포넌트 라이브러리.
-- **프로젝트 적용**: Storybook + Figma 라이브러리를 **단일 토큰 소스(tokens.json)** 로 정리하고, 웹·앱·반응형 모바일·워치 등 **디스플레이별 토큰 계층**을 정의. (예: `--space-*`, `--radius-*`, `--color-*` + 디스플레이 스코프)
-- **산출물**: AI가 직접 읽고 생성하는 디자인 시스템 V1.
+### PART 4 — Building the agentic design system (AI-readable tokens·components)
+- **Goal**: build a system that gets read and generated from, for the design system's new user, "AI."
+- **Key content**: designing design tokens + turning existing Figma into assets / building components with Claude Code (variants as code) / a component library the AI reuses once you build it.
+- **Project application**: consolidate Storybook + the Figma library into a **single token source (tokens.json)** and define **per-display token layers** for web·app·responsive mobile·watch, etc. (e.g. `--space-*`, `--radius-*`, `--color-*` + display scope)
+- **Deliverable**: design system V1 that the AI reads and generates from directly.
 
-### PART 5 — 디자인 하네스 (`CLAUDE.md`)
-- **목표**: 프롬프트가 아닌 **규칙**으로 AI 결과물의 일관성을 통제하는 디자인 하네스를 완성한다.
-- **핵심 내용**: 왜 AI 결과물은 매번 다른가(프롬프트 중심의 한계) / 판단을 통제하는 규칙서 설계법 / 반복 평가 루프로 규칙을 조여가기 / 하네스 적용 전·후 비교.
-- **프로젝트 적용**: 허용 컴포넌트·금지 패턴, 간격·그리드 규칙, 하드코딩 금지, CSS 변수 참조 경로, **디스플레이별 규칙**을 `CLAUDE.md`에 명시. (본 세트의 `references/design-harness.md` 참고)
-- **산출물**: 디자인 하네스 `CLAUDE.md` — 팀의 AI 표준 규칙서.
+### PART 5 — Design harness (`CLAUDE.md`)
+- **Goal**: complete a design harness that controls the consistency of AI output through **rules**, not prompts.
+- **Key content**: why AI output differs every time (the limits of prompt-centric work) / how to design a rulebook that governs decisions / tightening rules through an iterative eval loop / before-and-after comparison of applying the harness.
+- **Project application**: spell out allowed components·banned patterns, spacing·grid rules, no-hardcoding, CSS-variable reference paths, and **per-display rules** in `CLAUDE.md`. (see `references/design-harness.md` in this set)
+- **Deliverable**: the design harness `CLAUDE.md` — the team's AI standard rulebook.
 
-### PART 6 — 디자인 자동화 실전 (반복 작업 제로)
-- **목표**: 하네스 기반으로 반복 작업을 자동화하고, 엣지케이스까지 AI가 생성하는 체계를 만든다.
-- **핵심 내용**: 토큰 하나로 전체 화면 일괄 수정 / 신규 페이지 퍼블리싱(하네스 규칙 기반 생성) / 쓰지 않아도 쓰여지는 문서 / 나만의 에이전틱 자동화 워크플로우.
-- **프로젝트 적용**: 토큰 변경 시 **영향 범위 자동 리포트** + 멀티 디스플레이 화면 일괄 갱신, 에러/빈 상태 등 엣지케이스 시안 세트 자동 생성.
-- **산출물**: 엣지케이스 시안 세트 + 자동 생성 시스템.
+### PART 6 — Design automation in practice (zero repetitive work)
+- **Goal**: automate repetitive work on top of the harness and build a system where the AI even generates edge cases.
+- **Key content**: batch-edit every screen from one token / new-page publishing (generation from harness rules) / docs that write themselves / your own agentic automation workflow.
+- **Project application**: on a token change, an **automatic impact-scope report** + batch-update of multi-display screens, and auto-generation of an edge-case mockup set (error/empty states, etc.).
+- **Deliverable**: an edge-case mockup set + an auto-generation system.
 
-### PART 7 — 핸드오프 자동화 (개발 핑퐁 줄이기)
-- **목표**: "이 패딩 몇 px?"이 사라지는 디자인 → 개발 자동 전달 체계를 구축한다.
-- **핵심 내용**: 개발자 반복 질문이 사라지는 구조 / 디자인 스펙 자동 문서화 / 코드 생성 + 디자이너 검수(품질 게이트) / 자동 핸드오프 파이프라인.
-- **프로젝트 적용**: Figma MCP가 스펙을 답하고, 컴포넌트 코드 + Props 테이블 + 사용 가이드를 Storybook 문서로 자동 생성. **이것이 이 워크플로우의 1차 목표(핸드오프 자동화)의 핵심 산출물.**
-- **산출물**: 개발자에게 그대로 전달되는 스펙 문서 + 컴포넌트 코드.
+### PART 7 — Handoff automation (fewer dev ping-pongs)
+- **Goal**: build an automatic design→dev handoff system where "how many px is this padding?" disappears.
+- **Key content**: a structure where developers' repeated questions vanish / automatic design-spec documentation / code generation + designer review (quality gate) / an automatic handoff pipeline.
+- **Project application**: Figma MCP answers the spec, and component code + props table + usage guide are auto-generated as Storybook docs. **This is the core deliverable of this workflow's primary goal (handoff automation).**
+- **Deliverable**: a spec doc handed straight to developers + component code.
 
-### PART 8 — AI QA 에이전트 + MVP 배포
-- **목표**: QA까지 AI에게 맡기는 체계를 구축하고, 작동하는 MVP를 세상에 배포한다.
-- **핵심 내용**: QA 에이전트(토큰 불일치·컴포넌트 누락 자동 탐지) / 접근성 QA 자동화 + 리포트 + 오류 자동 수정 / MVP 배포 / 최종 AX 포트폴리오.
-- **프로젝트 적용**: 디자인 정합성 검증 에이전트(토큰 하드코딩 0건, 컴포넌트 Variant 매핑 100%, 접근성 상태 정의) + Next.js MVP 배포.
-- **산출물**: 배포된 MVP + AI QA 리포트.
+### PART 8 — AI QA agent + MVP deploy
+- **Goal**: build a system that hands even QA to the AI, and ship a working MVP to the world.
+- **Key content**: QA agent (auto-detect token mismatches·missing components) / accessibility QA automation + report + auto-fix / MVP deploy / final AX portfolio.
+- **Project application**: a design-parity verification agent (0 hardcoded tokens, 100% component-variant mapping, accessibility state definitions) + Next.js MVP deploy.
+- **Deliverable**: a deployed MVP + an AI QA report.
 
 ---
 
-## 4. 에이전트 팀 구성 (역할 분담)
+## 4. Agent team composition (role division)
 
-이 워크플로우를 "에이전트 팀"으로 운영할 때 권장하는 역할입니다. 각 역할은 본 세트의 스킬(`SKILL.md`)이 정의하는 단계에 대응합니다.
+The recommended roles when running this workflow as an "agent team." Each role maps to a step defined in this set's skill (`SKILL.md`).
 
-| 에이전트 | 담당 파트 | 하는 일 | 주요 입력 → 출력 |
+| Agent | Part | What it does | Main input → output |
 | --- | --- | --- | --- |
-| **System Agent** | 4 | 토큰·컴포넌트를 단일 소스로 정리 | Figma/Storybook → `tokens.json`, 컴포넌트 라이브러리 |
-| **Harness Agent** | 5 | 규칙서 유지·갱신 | 시스템 변경 → `CLAUDE.md` 업데이트 |
-| **Build Agent** | 3·6 | 화면·컴포넌트 생성 | PRD + `CLAUDE.md` → Next.js 코드 |
-| **Handoff Agent** | 7 | 스펙 문서·Props 테이블 자동화 | 컴포넌트 코드 → Storybook 문서 |
-| **QA Agent** | 8 | 정합성·접근성 검증 | 생성 코드 → QA 리포트(하드코딩 0, Variant 매핑 100%) |
-| **Deploy Agent** | 8 | MVP 배포 | 검증 통과 코드 → Vercel 배포 |
+| **System Agent** | 4 | Consolidate tokens·components into a single source | Figma/Storybook → `tokens.json`, component library |
+| **Harness Agent** | 5 | Maintain·update the rulebook | system change → `CLAUDE.md` update |
+| **Build Agent** | 3·6 | Generate screens·components | PRD + `CLAUDE.md` → Next.js code |
+| **Handoff Agent** | 7 | Automate spec docs·props tables | component code → Storybook docs |
+| **QA Agent** | 8 | Verify parity·accessibility | generated code → QA report (0 hardcoded, 100% variant mapping) |
+| **Deploy Agent** | 8 | Deploy the MVP | verified code → Vercel deploy |
 
-> 실제로는 사람 한 명이 여러 에이전트를 순차 호출하는 형태로 시작하고, 안정화되면 QA·Handoff처럼 반복성 높은 역할부터 자동 파이프라인으로 승격합니다.
-
----
-
-## 5. "한 문장이면 되는" 목표 상태
-
-> "우리 디자인 시스템 기준으로 에러 화면 만들어줘" — 한 문장이면,
-> ① 필요한 컴포넌트(Textarea, Button 등) 사용 → ② 디자인 시스템 레이아웃 토큰 적용 → ③ 정합성 자동 유지 → ④ 검증(토큰 하드코딩 0건, 컴포넌트 Variant 매핑 100%).
-
-이 상태에 도달하려면 아래 세 파일이 항상 살아있어야 합니다.
-
-1. **`tokens.json`** — 단일 토큰 소스 (디스플레이별 계층 포함)
-2. **`CLAUDE.md`** — 디자인 하네스(판단 규칙)
-3. **컴포넌트 라이브러리** — Storybook + Figma 라이브러리 (MCP로 상호 참조)
+> In practice you start with one person calling the agents sequentially, and once it stabilizes you promote the most repetitive roles like QA·Handoff to an automatic pipeline first.
 
 ---
 
-## 6. 준비물 (툴)
+## 5. The "one sentence is enough" target state
 
-| 구분 | 툴 | 용도 |
+> "Make an error screen against our design system" — one sentence, and:
+> ① use the needed components (Textarea, Button, etc.) → ② apply design-system layout tokens → ③ parity maintained automatically → ④ verify (0 hardcoded tokens, 100% component-variant mapping).
+
+To reach this state, these three files must always be alive.
+
+1. **`tokens.json`** — single token source (including per-display layers)
+2. **`CLAUDE.md`** — design harness (decision rules)
+3. **Component library** — Storybook + Figma library (cross-referenced via MCP)
+
+---
+
+## 6. Prerequisites (tools)
+
+| Category | Tool | Purpose |
 | --- | --- | --- |
-| 필수 | **Figma (Dev Mode + MCP)** | 디자인 시스템 구축, Figma ↔ Claude Code 연결 |
-| 필수 | **Claude (Pro 이상) / Claude Code** | 컴포넌트 생성·핸드오프 자동화 |
-| 보유 | **Storybook** | 컴포넌트 라이브러리·문서 |
-| 스택 | **Next.js** | 프론트엔드·MVP |
-| 선택 | **Vercel** | 배포 실습 |
+| Required | **Figma (Dev Mode + MCP)** | build the design system, connect Figma ↔ Claude Code |
+| Required | **Claude (Pro or higher) / Claude Code** | component generation·handoff automation |
+| Have | **Storybook** | component library·docs |
+| Stack | **Next.js** | frontend·MVP |
+| Optional | **Vercel** | deploy practice |
 
-> 피그마 기초 사용 경험은 필수, 코딩 지식은 불필요. Git은 "디자인 버전 관리"로 이해하면 충분합니다.
+> Basic Figma experience is required, coding knowledge is not. It's enough to understand Git as "design version control."

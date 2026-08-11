@@ -1,73 +1,73 @@
 ---
 name: ds-migrate
-description: 레거시 코드(web·desktop·mobile, {{UI_PACKAGE}})를 스캔해 하드코딩된 스타일(px·hex·rem·인라인 style·매직넘버)을 토큰 파일의 토큰으로, ad-hoc 마크업(수제 button·card·modal)을 DS 컴포넌트로 배치 전환하는 사람-시작 워크플로우. migration-agent를 오케스트레이션하며, 안전분만 승인 후 자동 적용·모호분은 리포트(판단=사람), main/dev 금지·브랜치+PR, 전 단계 승인 게이트. Triggers — 디자인 시스템 마이그레이션, 레거시 컴포넌트 자동 전환, 하드코딩→토큰, 비-DS 마크업→DS 컴포넌트, ds-migrate, /ds-migrate.
+description: A human-initiated workflow that scans legacy code (web·desktop·mobile, {{UI_PACKAGE}}) and batch-converts hardcoded styles (px·hex·rem·inline style·magic numbers) into token-file tokens, and ad-hoc markup (hand-rolled button·card·modal) into DS components. Orchestrates migration-agent; auto-applies only safe items after approval and reports ambiguous ones (people decide), no main/dev, branch+PR, an approval gate at every step. Triggers — design system migration, legacy component auto-conversion, hardcoded→tokens, non-DS markup→DS components, ds-migrate, /ds-migrate.
 ---
 
-# DS Migrate — 디자인 시스템 마이그레이션 워크플로우
+# DS Migrate — Design System Migration Workflow
 
-레거시 화면·컴포넌트를 **코드(DS 토큰·컴포넌트)를 단일 진실(SSOT)**로 삼아 디자인 시스템으로 배치 전환한다. 오케스트레이터(Claude)가 `migration-agent`를 부려 대상을 스캔·매핑하고, **안전·확실한 전환만 승인 후 자동 적용**하며 **모호·위험한 건 사람에게 리포트**한다. 원칙: **판단=사람·실행=AI**, 모든 mutating 단계 전 승인.
+Batch-convert legacy screens·components into the design system, treating **code (DS tokens·components) as the single source of truth (SSOT)**. The orchestrator (Claude) drives `migration-agent` to scan·map targets, **auto-applies only safe, certain conversions after approval**, and **reports ambiguous·risky ones to a human**. Principle: **humans decide, agents execute**; approval before every mutating step.
 
-> **자매 스킬**: `component-improve` = *한 컴포넌트*를 코드→Figma 정합. `agentic-design-system` = *신규* 아이디어→MVP 빌드. 이 스킬 = *레거시 다수*를 DS로 전환(CASE 02). 셋 다 `figma-parity-guardian`·`handoff-agent`를 공유한다.
+> **Sister skills**: `component-improve` = brings *one component* into parity, code→Figma. `agentic-design-system` = *new* build from idea→MVP. This skill = converts *many legacy items* to the DS (CASE 02). All three share `figma-parity-guardian`·`handoff-agent`.
 
-## 🔒 절대 규칙 (안전장치)
+## 🔒 Absolute rules (safeguards)
 
-1. **승인 게이트** — ⛔ 표시 단계는 계획을 보여주고 승인("진행")을 받은 뒤에만 실행. 승인 없이 코드 수정 금지.
-2. **코드가 SSOT · 토큰은 실제 값만** — 토큰 매핑은 `{{TOKENS_DIR}}`의 **토큰 파일 실제 값만 근거**. 추측·근사값 금지("대략 --color-primary" 금지).
-3. **안전분만 자동, 모호분은 리포트** — 1:1 매핑·컨텍스트 명확·회귀 위험 없음 = 자동(승인 후). 다중 해석·레이아웃 영향·보호 경로 관련 = 🚨 사람 판단 리포트.
-4. **브랜치** — `main`/`dev` 절대 금지. `{{UI_PACKAGE}}`·Storybook 관련은 `{{BASE_BRANCH}}`에서 분기(CLAUDE.md), 그 외 앱 코드는 합의된 base에서 `feature/migration-<대상>` 분기.
-5. **파일 단위 배치** — 전체를 한 번에 바꾸지 않는다. 파일(또는 소단위)씩 스캔→매핑→승인→적용→검증.
-6. **회귀 금지** — 적용 후 `build`·Storybook·`lint`·`typecheck`·관련 테스트 통과 필수. 시각·동작 회귀를 "대충 비슷하니 OK"로 넘기지 않는다.
+1. **Approval gate** — ⛔ steps run only after you show the plan and get approval ("proceed"). No code changes without approval.
+2. **Code is the SSOT · tokens only from real values** — token mapping is grounded **only in the actual values in the token file** under `{{TOKENS_DIR}}`. No guessing·approximation (no "roughly --color-primary").
+3. **Only safe items auto, ambiguous items reported** — 1:1 mapping·clear context·no regression risk = auto (after approval). Multiple interpretations·layout impact·protected-path related = 🚨 report for human judgment.
+4. **Branch** — never `main`/`dev`. For `{{UI_PACKAGE}}`·Storybook, branch from `{{BASE_BRANCH}}` (CLAUDE.md); for other app code, branch `feature/migration-<target>` from the agreed base.
+5. **File-by-file batching** — don't change everything at once. Per file (or smaller unit): scan→map→approve→apply→verify.
+6. **No regressions** — after applying, `build`·Storybook·`lint`·`typecheck`·related tests must pass. Don't wave off visual·behavioral regressions as "close enough."
 
-## 입력
+## Input
 
-- `/ds-migrate <경로>` — 대상 파일 또는 디렉터리 (예: `web/src/features/invite`, `{{UI_COMPONENTS_DIR}}/Foo.tsx`).
-- 인자가 없으면 "어떤 파일/디렉터리를 마이그레이션할까요?"라고 먼저 묻는다.
+- `/ds-migrate <path>` — target file or directory (e.g. `web/src/features/invite`, `{{UI_COMPONENTS_DIR}}/Foo.tsx`).
+- With no argument, first ask "Which file/directory should I migrate?"
 
-## 워크플로우
+## Workflow
 
-### 0. 스코프 확정 ⛔
-- 대상 **경로**, **범위**(하드코딩만 / 마크업만 / 전부), **기준 브랜치**(규칙 4)를 확정해 보고.
-- 대상에 **보호 경로**(critical path — 실시간/결제/인증 등 회귀 위험이 큰 경로)가 포함되면 경고하고 팀의 보호 경로 정책 절차를 함께 적용할지 확인.
+### 0. Confirm scope ⛔
+- Confirm and report the target **path**, **scope** (hardcoding only / markup only / everything), and **base branch** (rule 4).
+- If the target includes a **protected path** (critical path — high-regression-risk paths like realtime/payments/auth), warn and confirm whether to also apply the team's protected-path policy procedure.
 
-### 1. 스캔 (migration-agent — 내부, 무료)
-- `migration-agent`를 Task로 스폰: *"대상 `<경로>`를 스캔해 ① 하드코딩(px·hex·rem·인라인 style·매직넘버) ② 비-DS 마크업(수제 button·div 카드·모달) ③ 폐기 토큰/variant을 찾아 **토큰 파일 실제 값 근거의 매핑표**와 **안전/위험 분리**를 반환. 코드 수정 금지, 스캔·매핑만."*
-- (선택) 크로스플랫폼 영향이 걱정되면 `platform-spec-auditor`를 병행해 web/desktop/mobile 정합 여부를 함께 확인.
+### 1. Scan (migration-agent — internal, free)
+- Spawn `migration-agent` via Task: *"Scan target `<path>` for ① hardcoding (px·hex·rem·inline style·magic numbers) ② non-DS markup (hand-rolled button·div cards·modals) ③ deprecated tokens/variants, and return a **mapping table grounded in the token file's actual values** plus a **safe/risky split**. No code changes — scan·map only."*
+- (optional) If cross-platform impact is a concern, run `platform-spec-auditor` alongside to also check web/desktop/mobile parity.
 
-### 2. 매핑표 검토 + 사람 판단 ⛔
-- migration-agent의 **매핑표**(발견 패턴 → DS 대체 → 근거 → 안전도)와 통계(파일 N·하드코딩 N·비-DS N·폐기 N)를 사용자에게 리포트.
-- **🔒 채택은 사람이 결정** — AI는 안전/위험 분류와 트레이드오프만 제시. 어떤 항목을 적용할지는 사용자가 고른다. 특히 마크업 전환(레이아웃 영향)은 반드시 사람 승인.
-- 승인받은 **안전분 목록**만 다음 단계로.
+### 2. Review mapping table + human judgment ⛔
+- Report migration-agent's **mapping table** (found pattern → DS replacement → rationale → safety level) and stats (N files·N hardcoded·N non-DS·N deprecated) to the user.
+- **🔒 Humans decide adoption** — the AI only presents the safe/risky classification and trade-offs. The user picks which items to apply. Markup conversions (layout impact) in particular always require human approval.
+- Only the approved **safe-item list** moves to the next step.
 
-### 3. 브랜치 + 안전분 배치 적용 ⛔
-- 규칙 4에 따라 브랜치 생성(`git switch -c feature/migration-<대상> <base>`).
-- 승인된 항목을 **파일 단위로** 적용하되, 각 파일의 **diff를 먼저 제시**하고 적용. (migration-agent가 patch를 제안 → 오케스트레이터가 Edit로 반영, 또는 migration-agent가 직접 write.)
-- 한 파일 끝나면 4로 검증 후 다음 파일. 실패하면 롤백·재검토.
+### 3. Branch + batch-apply safe items ⛔
+- Create the branch per rule 4 (`git switch -c feature/migration-<target> <base>`).
+- Apply approved items **file by file**, **showing each file's diff first**. (migration-agent proposes a patch → the orchestrator applies it via Edit, or migration-agent writes directly.)
+- When a file is done, verify via step 4, then the next file. On failure, roll back·re-review.
 
-### 4. 검증 (회귀 차단)
-- `pnpm build`(또는 대상 앱 build) · Storybook 렌더(`{{STORYBOOK_URL}}`, {{UI_PACKAGE}} 대상 시) · `lint` · `typecheck` · 관련 테스트 실행.
-- 시각 영향이 있으면 before/after 캡처 대조(playwright). 보호 경로면 스모크 테스트 + 버전/릴리즈 절차.
-- 통과해야만 다음 파일/커밋.
+### 4. Verify (block regressions)
+- Run `pnpm build` (or the target app's build) · Storybook render (`{{STORYBOOK_URL}}`, when targeting {{UI_PACKAGE}}) · `lint` · `typecheck` · related tests.
+- If there's visual impact, compare before/after captures (playwright). For protected paths, smoke test + version/release procedure.
+- Only on pass, move to the next file/commit.
 
-### 5. 위험분 리포트 (🚨 수동 확인)
-- 자동 적용하지 않은 **모호·위험 항목**을 근거와 함께 목록화(왜 사람 판단이 필요한지). 사용자가 개별 결정하면 2~4 반복.
+### 5. Risky-item report (🚨 manual review)
+- List the **ambiguous·risky items** not auto-applied, with rationale (why human judgment is needed). As the user decides each, repeat steps 2–4.
 
-### 6. Figma 정합 (figma-parity-guardian)
-- 토큰·컴포넌트 사용이 바뀌었으면 `figma-parity-guardian`로 **{{FIGMA_DS_FILE}}에서 갱신 필요분**(변수·컴포넌트·페이지)을 P0/P1/P2 리포트. (실제 Figma 반영이 필요하면 `component-improve`로 이어간다.)
+### 6. Figma parity (figma-parity-guardian)
+- If token·component usage changed, use `figma-parity-guardian` to report **what needs updating in {{FIGMA_DS_FILE}}** (variables·components·pages) as P0/P1/P2. (If actual Figma changes are needed, continue with `component-improve`.)
 
-### 7. 핸드오프 ⛔
-- 브랜치 커밋 → **PR 초안**(변경 요약·근거·before/after·영향 플랫폼·검증 결과) 제시 후 승인 → push. **main/dev 직접 머지 금지**(개발자가 리뷰·머지).
-- (선택) `handoff-agent`로 GitHub 티켓·지정 패널 공지(각각 초안 승인 후).
-- **요약 리포트** 제출: 대상 · 채택 스펙(사람 결정) · 적용 파일·건수 · 🚨 수동 잔여 · 검증 결과 · PR 링크.
+### 7. Handoff ⛔
+- Commit the branch → present a **PR draft** (change summary·rationale·before/after·affected platforms·verification results), get approval → push. **No direct merge to main/dev** (developers review·merge).
+- (optional) Use `handoff-agent` for GitHub tickets·designated-panel announcements (each after draft approval).
+- Submit a **summary report**: target · adopted specs (human-decided) · applied files·count · 🚨 manual remainder · verification results · PR link.
 
-## 설정 / 레퍼런스
+## Configuration / reference
 
-- **토큰 SSOT**: `{{TOKENS_DIR}}`의 토큰 파일. 토큰 정책은 팀 토큰 정책(config.md의 `{{TOKEN_POLICY}}`) 참조. DS 컴포넌트: `{{UI_COMPONENTS_DIR}}`.
-- **브랜치 규칙**: main/dev 금지. {{UI_PACKAGE}}·Storybook = `{{BASE_BRANCH}}` base(CLAUDE.md). 앱 코드 = 합의된 base + `feature/migration-*`.
-- **보호 경로(CP) 보호**: 실시간/결제/인증 등 보호 경로는 팀 보호 경로 정책 문서 절차 준수.
-- **커밋**: pre-commit 훅이 PATH 문제로 실패하면 문서/저위험 변경은 `--no-verify`(단 검증은 위 4단계로 직접 수행). 메시지 말미 `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`.
-- **핵심 일꾼**: `migration-agent`(스캔·매핑·전환) · `platform-spec-auditor`(크로스플랫폼 영향) · `figma-parity-guardian`(Figma 갱신 필요분) · `handoff-agent`(티켓·패널).
+- **Token SSOT**: the token file under `{{TOKENS_DIR}}`. For token policy, see the team token policy (`{{TOKEN_POLICY}}` in config.md). DS components: `{{UI_COMPONENTS_DIR}}`.
+- **Branch rules**: no main/dev. {{UI_PACKAGE}}·Storybook = `{{BASE_BRANCH}}` base (CLAUDE.md). App code = agreed base + `feature/migration-*`.
+- **Protected-path (CP) protection**: for protected paths like realtime/payments/auth, follow the team's protected-path policy document.
+- **Commit**: if the pre-commit hook fails on a PATH issue, use `--no-verify` for doc/low-risk changes (but do the verification yourself via step 4 above). End the message with `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`.
+- **Core workers**: `migration-agent` (scan·map·convert) · `platform-spec-auditor` (cross-platform impact) · `figma-parity-guardian` (what Figma needs updated) · `handoff-agent` (tickets·panel).
 
-## 안티패턴
-- ❌ 승인 없이 대량 적용  ❌ 토큰 파일에 없는 값 추측  ❌ 모호한 마크업을 임의 전환
-- ❌ 파일 단위 검증 생략(전체 일괄 적용)  ❌ 시각/동작 회귀 무시  ❌ main/dev 건드리기
-- ❌ 보호 경로 변경 시 보호 경로 정책 미참조  ❌ 사람 판단 없이 "안전"이라 단정
+## Anti-patterns
+- ❌ Mass-applying without approval  ❌ Guessing values not in the token file  ❌ Arbitrarily converting ambiguous markup
+- ❌ Skipping per-file verification (applying everything at once)  ❌ Ignoring visual/behavioral regressions  ❌ Touching main/dev
+- ❌ Not consulting the protected-path policy when changing a protected path  ❌ Declaring something "safe" without human judgment

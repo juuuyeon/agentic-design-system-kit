@@ -1,14 +1,14 @@
-# 사용자가 채운 실제 config (레포에 커밋 금지)
+# Your filled-in config (never commit)
 config.md
 
-# 의존성/빌드
+# Dependencies / build
 node_modules/
 dist/
 .DS_Store
 
-# macOS/iCloud/Finder 중복 사본 아티팩트
+# macOS/iCloud/Finder duplicate artifacts
 * 2.*
 * 2
 
-# 로컬 작업 노트
+# Local working notes
 *.local.md

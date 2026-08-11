@@ -1,118 +1,118 @@
-# 디자인 하네스 (CLAUDE.md 템플릿)
+# Design Harness (CLAUDE.md template)
 
-> **이 파일은 AI를 위한 단일 기준입니다.** {{PROJECT}} 워크스페이스의 화면·컴포넌트를 생성/수정할 때, AI는 프롬프트보다 이 규칙을 우선합니다.
-> 새 화면·컴포넌트를 만들기 전에 **반드시 이 파일을 먼저 읽고**, 아래 규칙을 위반하지 않는지 스스로 검증한 뒤 결과를 냅니다.
+> **This file is the single source of truth for the AI.** When creating/editing screens or components in the {{PROJECT}} workspace, the AI prioritizes these rules over the prompt.
+> Before making a new screen or component, **always read this file first**, self-verify against the rules below, and only then produce output.
 >
-> 스택: **Next.js** · 시스템: 멀티 디스플레이(웹 · 앱 · 반응형 모바일 · 워치) · 자산: Storybook + Figma 라이브러리(Figma MCP 추출)
+> Stack: **Next.js** · System: multi-display (web · app · responsive mobile · watch) · Assets: Storybook + Figma library (extracted via Figma MCP)
 
 ---
 
-## 0. 작업 프로토콜 (AI가 매번 지킬 순서)
+## 0. Work protocol (the order the AI follows every time)
 
-1. **이 `CLAUDE.md`를 읽는다.** (규칙 로드)
-2. 요청을 만족하는 **기존 컴포넌트가 있는지** Storybook/라이브러리에서 먼저 찾는다. (없을 때만 신규 생성)
-3. **토큰만 사용**해 스타일링한다. (하드코딩 금지 — 아래 2절)
-4. 대상 **디스플레이(web/app/mobile/watch)** 를 확인하고 해당 스코프 규칙을 적용한다. (4절)
-5. 생성 후 **자가 검증 체크리스트**(7절)를 돌리고, 위반 0건일 때만 완료 보고한다.
-6. 스펙/Props는 **자동 문서화**(핸드오프)까지 포함한다. (6절)
+1. **Read this `CLAUDE.md`.** (load rules)
+2. Search Storybook/the library first for an **existing component** that satisfies the request. (create new only if none exists)
+3. Style using **tokens only**. (no hardcoding — see section 2)
+4. Confirm the target **display (web/app/mobile/watch)** and apply its scope rules. (section 4)
+5. After generating, run the **self-verification checklist** (section 7); report done only when there are zero violations.
+6. Include **auto-documentation** (handoff) of spec/props. (section 6)
 
 ---
 
-## 1. 허용 컴포넌트 · 금지 패턴
+## 1. Allowed components · banned patterns
 
-**허용 (반드시 라이브러리 컴포넌트 사용):**
-- `Button`, `Card`, `Modal`, `Textarea`, `Input`, `Select` 등 **디자인 시스템에 등록된 컴포넌트만** 사용한다.
-- Variant/Size는 정의된 값만 사용한다. 예: `<Button variant="primary" size="lg">`.
-  - Button variants: `primary` · `secondary` · `danger` (등록된 값 기준)
+**Allowed (must use library components):**
+- Use **only components registered in the design system** — `Button`, `Card`, `Modal`, `Textarea`, `Input`, `Select`, etc.
+- Use only defined variant/size values. e.g. `<Button variant="primary" size="lg">`.
+  - Button variants: `primary` · `secondary` · `danger` (per registered values)
   - Sizes: `sm` · `md` · `lg`
   - States: `default` · `hover` · `pressed` · `disabled`
 
-**금지 (발견 시 즉시 교체):**
-- ❌ 시스템에 없는 **일회성 버튼·카드·모달을 직접 마크업**으로 만드는 것.
-- ❌ 색상/간격/radius/타이포를 **인라인 스타일이나 매직 넘버**로 하드코딩.
-- ❌ 라이브러리에 없는 새 색상·그림자·폰트 크기를 임의로 도입.
-- ❌ 동일 목적의 컴포넌트를 화면마다 다르게 재구현(단일 기준 위반).
+**Banned (replace on sight):**
+- ❌ Hand-marking up **one-off buttons·cards·modals** not in the system.
+- ❌ Hardcoding color/spacing/radius/typography as **inline styles or magic numbers**.
+- ❌ Introducing arbitrary new colors·shadows·font sizes not in the library.
+- ❌ Re-implementing a same-purpose component differently per screen (violates the single source of truth).
 
 ---
 
-## 2. 토큰 규칙 (하드코딩 금지 선언)
+## 2. Token rules (no-hardcoding declaration)
 
-- 모든 스타일 값은 **`tokens.json` → CSS 변수**를 통해서만 참조한다.
-- **하드코딩 절대 금지**: `padding: 12px`, `color: #3B82F6`, `border-radius: 8px` 같은 리터럴 값 금지.
+- Reference every style value only through **`tokens.json` → CSS variables**.
+- **Never hardcode**: no literal values like `padding: 12px`, `color: #3B82F6`, `border-radius: 8px`.
   - ✅ `padding: var(--space-3)` · `color: var(--color-primary)` · `border-radius: var(--radius-md)`
-- 토큰 참조 경로:
-  - 간격 `--space-*`, radius `--radius-*`, 색상 `--color-*`, 타이포 `--font-*` / `--text-*`, 그림자 `--shadow-*`, z-index `--z-*`
-- **새 값이 필요하면** 화면에 하드코딩하지 말고 **토큰을 먼저 추가**한 뒤 참조한다. (토큰이 단일 소스)
-- 그리드/레이아웃도 토큰 기반: `--grid-columns-*`, `--container-*`.
+- Token reference paths:
+  - spacing `--space-*`, radius `--radius-*`, color `--color-*`, typography `--font-*` / `--text-*`, shadow `--shadow-*`, z-index `--z-*`
+- **If a new value is needed**, don't hardcode it in the screen — **add the token first**, then reference it. (tokens are the single source)
+- Grid/layout are token-based too: `--grid-columns-*`, `--container-*`.
 
 ---
 
-## 3. 간격 · 그리드 규칙
+## 3. Spacing · grid rules
 
-- 간격은 **토큰 스케일 단위**로만 조정한다(임의 px 금지).
-- 레이아웃은 정의된 **그리드/컨테이너 토큰**을 따른다.
-- 반응형은 **디스플레이별 브레이크포인트 토큰**을 사용한다(임의 media query 값 금지).
+- Adjust spacing only in **token scale units** (no arbitrary px).
+- Layout follows the defined **grid/container tokens**.
+- Responsiveness uses **per-display breakpoint tokens** (no arbitrary media-query values).
 
 ---
 
-## 4. 디스플레이별 규칙 (멀티 디스플레이 핵심)
+## 4. Per-display rules (the multi-display core)
 
-{{PROJECT}}은 하나의 컴포넌트를 여러 디스플레이에서 운영한다. **디스플레이 스코프 토큰**을 반드시 적용한다.
+{{PROJECT}} runs one component across multiple displays. Always apply **display-scope tokens**.
 
-| 디스플레이 | 스코프 | 주의사항 |
+| Display | Scope | Notes |
 | --- | --- | --- |
-| **web** | 데스크톱 우선 | 넓은 그리드, hover 상태 필수 |
-| **app** | 네이티브/웹뷰 | 터치 타깃 최소 크기 토큰 준수 |
-| **mobile (반응형)** | 반응형 모바일 | 컨테이너 쿼리 기반, 세로 우선 |
-| **watch** | 초소형 | 극단적 간격/폰트 축소 토큰, 단일 액션 우선 |
+| **web** | desktop-first | wide grid, hover states required |
+| **app** | native/webview | honor minimum touch-target size tokens |
+| **mobile (responsive)** | responsive mobile | container-query based, portrait-first |
+| **watch** | ultra-compact | extreme spacing/font shrink tokens, single-action first |
 
-- 컴포넌트는 **디스플레이에 따라 스타일이 달라져도 동일한 컴포넌트·동일한 Variant 언어**를 쓴다.
-- 디스플레이별 값 차이는 **토큰 계층**(예: `--space-3` 이 워치에서 다른 실측치로 매핑)으로 해결하고, 컴포넌트 로직을 분기시키지 않는다.
-- 반응형은 가능하면 **Container Queries** 규칙을 우선한다.
-
----
-
-## 5. 동작 · 접근성 기준
-
-- 인터랙션(hover/pressed/disabled/focus)은 **디자인 시스템에 정의된 상태**를 그대로 구현한다. 임의 애니메이션·전환 금지.
-- 접근성 상태 정의를 준수한다: 키보드 포커스 링, `aria-*` 속성, 명도 대비, 터치 타깃 최소 크기.
-- 폼 요소는 label 연결, 에러/헬프 텍스트 상태를 시스템 규격대로 포함한다.
+- Even when styles differ by display, components use the **same component and the same variant vocabulary**.
+- Resolve per-display value differences through the **token layer** (e.g. `--space-3` maps to a different actual value on watch), not by branching component logic.
+- For responsiveness, prefer **Container Queries** where possible.
 
 ---
 
-## 6. 핸드오프 · 문서화 규칙
+## 5. Behavior · accessibility standards
 
-- 컴포넌트를 생성/수정하면 **Storybook 스토리 + Props 테이블 + 사용 가이드**를 함께 생성한다("쓰지 않아도 쓰여지는 문서").
-- 개발 전달용 스펙(간격·radius·색상·상태)은 **코드에서 자동 도출**하며, 사람이 "이 패딩 몇 px?"을 묻지 않아도 되게 한다.
-- Figma MCP로 시안과 대조하여 **어긋난 지점을 명시**한다.
-
----
-
-## 7. 자가 검증 체크리스트 (완료 전 필수)
-
-생성 결과를 완료로 보고하기 전, AI는 아래를 스스로 통과시킨다.
-
-- [ ] **토큰 하드코딩 0건** (색상/간격/radius/타이포/그림자 리터럴 없음)
-- [ ] **컴포넌트 Variant 매핑 100%** (모든 UI가 등록된 컴포넌트·Variant로 표현됨)
-- [ ] 금지된 일회성 마크업 없음
-- [ ] 대상 디스플레이 스코프 토큰 적용됨
-- [ ] 상태(hover/pressed/disabled/focus)·접근성 정의 반영됨
-- [ ] Storybook 스토리 + Props 문서 동반 생성됨
-- [ ] Figma 시안과 대조, 차이 리포트됨
-
-> 위반이 1건이라도 있으면 **자동 수정 후 재검증**한다. 통과 시에만 결과를 전달한다.
+- Implement interactions (hover/pressed/disabled/focus) exactly as the **states defined in the design system**. No arbitrary animations·transitions.
+- Follow the accessibility state definitions: keyboard focus ring, `aria-*` attributes, contrast ratio, minimum touch-target size.
+- Form elements include label association and error/help-text states per the system spec.
 
 ---
 
-## 8. 변경 이력 (하네스는 계속 조여간다)
+## 6. Handoff · documentation rules
 
-이 규칙서는 시스템이 커질수록 계속 추가·강화한다. 새 규칙을 넣을 때 버전과 함께 기록한다.
-
-- v1.0 — 초기 하네스: 허용 컴포넌트/토큰/간격/디스플레이/접근성/핸드오프/검증 규칙 정의
-- (예정) v1.1 — Container Queries 반응형 규칙 상세화
-- (예정) v1.2 — 토큰 네이밍 규칙 v2
-- (예정) v1.3 — 접근성 상태 정의 확장
+- When creating/editing a component, also generate the **Storybook story + props table + usage guide** ("docs that write themselves").
+- Derive the dev handoff spec (spacing·radius·color·states) **automatically from code**, so no one has to ask "how many px is this padding?"
+- Cross-check against the mockup via Figma MCP and **call out any mismatches**.
 
 ---
 
-_이 파일을 프로젝트 루트에 `CLAUDE.md`로 두면 Claude Code가 자동으로 읽고, 위 기준대로 코드·컴포넌트를 생성합니다. 값(컴포넌트명·Variant·토큰명)은 프로젝트 실제 라이브러리에 맞게 채워 넣으세요._
+## 7. Self-verification checklist (required before done)
+
+Before reporting a result as done, the AI must pass all of the following itself.
+
+- [ ] **Zero hardcoded tokens** (no color/spacing/radius/typography/shadow literals)
+- [ ] **100% component-variant mapping** (all UI expressed via registered components·variants)
+- [ ] No banned one-off markup
+- [ ] Target display-scope tokens applied
+- [ ] States (hover/pressed/disabled/focus)·accessibility definitions reflected
+- [ ] Storybook story + props docs generated alongside
+- [ ] Cross-checked against the Figma mockup, differences reported
+
+> If there's even one violation, **auto-fix and re-verify**. Deliver the result only when it passes.
+
+---
+
+## 8. Changelog (the harness keeps tightening)
+
+This rulebook keeps growing and tightening as the system scales. Record a version whenever you add a rule.
+
+- v1.0 — initial harness: defined allowed-component/token/spacing/display/accessibility/handoff/verification rules
+- (planned) v1.1 — flesh out Container Queries responsive rules
+- (planned) v1.2 — token naming rules v2
+- (planned) v1.3 — expand accessibility state definitions
+
+---
+
+_Drop this file at the project root as `CLAUDE.md` and Claude Code reads it automatically, generating code·components to the standards above. Fill in the values (component names·variants·token names) to match your real library._
